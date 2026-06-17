@@ -105,6 +105,16 @@ export default function Calender(props) {
         </button>
       </div>
       <div className="flex flex-col overflow-hidden gap-1 py-4 sm:py-6 md:py-10">
+        <div className="grid grid-cols-7 gap-1 mb-1">
+          {dayList.map((day) => (
+            <p
+              key={day}
+              className="text-center text-xs sm:text-sm font-semibold text-indigo-400 uppercase tracking-wide"
+            >
+              {day.slice(0, 3)}
+            </p>
+          ))}
+        </div>
         {[...Array(numRows).keys()].map((row, rowIndex) => {
           return (
             <div key={rowIndex} className="grid grid-cols-7 gap-1">
@@ -118,15 +128,18 @@ export default function Calender(props) {
                     ? false
                     : true;
 
-                let isToday = dayIndex === now.getDate();
+                let isToday =
+          dayIndex === now.getDate() &&
+          numericMonth === now.getMonth() &&
+          selectedYear === now.getFullYear();
                 if (!dayDisplay) {
                   return <div className="bg-white" key={dayOfWeekIndex} />;
                 }
 
                 let color = demo
-                  ? gradients.indigo[baseRating[dayIndex]]
+                  ? gradients.amogh[baseRating[dayIndex]]
                   : dayIndex in data
-                  ? gradients.indigo[data[dayIndex]]
+                  ? gradients.amogh[data[dayIndex]]
                   : "white";
 
                 return (

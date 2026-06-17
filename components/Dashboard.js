@@ -7,8 +7,17 @@ import { doc, setDoc } from "firebase/firestore";
 import { db } from "@/firebase";
 import Login from "./Login";
 import Loading from "./Loading";
+import { calculateStreak } from "utils";
 
 const fugaz = Fugaz_One({ subsets: ["latin"], weight: ["400"] });
+
+const moods = {
+  "&*@#$": "😭",
+  Sad: "🥲",
+  Existing: "😶",
+  Good: "😊",
+  Elated: "😍",
+};
 
 export default function Dashboard() {
   const { currentUser, userDataObj, setUserDataObj, loading } = useAuth();
@@ -28,15 +37,18 @@ export default function Dashboard() {
     }
     return {
       num_days: total_number_of_days,
-      average_mood: sum_moods / total_number_of_days,
+      average_mood:
+        total_number_of_days > 0
+          ? (sum_moods / total_number_of_days).toFixed(1)
+          : 0,
     };
   }
 
   const statuses = {
     ...countValues(),
+    streak: calculateStreak(data),
     time_remaining: `${23 - now.getHours()}H ${60 - now.getMinutes()}M`,
   };
-  console.log("Current User", currentUser);
   async function handleSetMood(mood) {
     const day = now.getDate();
     const month = now.getMonth();
@@ -74,13 +86,6 @@ export default function Dashboard() {
     }
   }
 
-  const moods = {
-    "&*@#$": "😭",
-    Sad: "🥲",
-    Existing: "😶",
-    Good: "😊",
-    Elated: "😍",
-  };
 
   useEffect(() => {
     if (!currentUser || !userDataObj) {
@@ -100,7 +105,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col flex-1 gap-8 sm:gap-12 md:gap-16">
-      <div className="grid grid-cols-3 bg-indigo-50 text-indigo-500 rounded-lg p-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 bg-indigo-50 text-indigo-500 rounded-lg p-4 gap-4">
         {Object.keys(statuses).map((status, statusIndex) => {
           return (
             <div key={statusIndex} className=" flex flex-col gap-1 sm:gap-2">
@@ -109,7 +114,7 @@ export default function Dashboard() {
               </p>
               <p className={"text-base sm:text-lg truncate " + fugaz.className}>
                 {statuses[status]}
-                {status === "num_days" ? " 🔥 " : " "}
+                {status === "num_days" || status === "streak" ? " 🔥 " : " "}
               </p>
             </div>
           );

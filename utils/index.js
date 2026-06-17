@@ -54,7 +54,11 @@ export const gradients = {
     "#731493",
     "#540b7a",
   ],
+  amogh: [
+    '','#d35a5a', '#eba46f', '#f5e3a3', '#a9d38c', '#4faf68'
+  ]
 };
+
 
 export const baseRating = {
   0: 2,
@@ -115,3 +119,32 @@ export const demoData = {
   23: 3,
   24: 5,
 };
+
+/**
+ * Calculates the current consecutive mood-logging streak in days.
+ * A streak is broken when any calendar day (going backwards from today) has no entry.
+ *
+ * @param {Object} data - Nested mood data object: { year: { month: { day: moodValue } } }
+ * @returns {number} Number of consecutive days logged up to and including today
+ */
+export function calculateStreak(data) {
+  if (!data || Object.keys(data).length === 0) return 0;
+
+  let streak = 0;
+  const today = new Date();
+
+  for (let i = 0; i < 365; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const day = date.getDate();
+
+    const hasEntry = data?.[year]?.[month]?.[day] !== undefined;
+    if (!hasEntry) break;
+    streak++;
+  }
+
+  return streak;
+}
